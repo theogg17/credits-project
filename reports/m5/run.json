@@ -1,0 +1,38 @@
+{
+  "input_sha256": "e5a914f742ad7f8472c5417902ec06b321ebc5de1d68ec13f136d62c87a7fbf3",
+  "seed": 1729,
+  "trials_per_search": 16,
+  "startup": 6,
+  "inner": 3,
+  "outer": 5,
+  "selected_by_cv": "Scorecard",
+  "training_rows": 5922,
+  "test_rows": 1974,
+  "params": {
+    "XGBoost": {
+      "n_estimators": 180,
+      "learning_rate": 0.04451317491937746,
+      "reg_lambda": 0.20618076540546176,
+      "subsample": 0.8102377110772233,
+      "colsample_bytree": 0.6110296488239841,
+      "max_depth": 2,
+      "min_child_weight": 22
+    },
+    "LightGBM": {
+      "n_estimators": 150,
+      "learning_rate": 0.049200047220920175,
+      "reg_lambda": 6.553080298894998,
+      "subsample": 0.8103180591310412,
+      "colsample_bytree": 0.7764639766444448,
+      "num_leaves": 5,
+      "min_child_samples": 95
+    }
+  },
+  "python": "3.12.16",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "sklearn": "1.8.0",
+  "xgboost": "3.0.5",
+  "lightgbm": "4.6.0",
+  "optuna": "4.5.0"
+}

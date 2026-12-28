@@ -36,3 +36,35 @@ Read [the lookup table](../reports/m4/scorecard.csv) by taking one row per field
 **Checks.** Run `python -m unittest discover -s tests -v`. The suite includes an explicit two-field Shapley game, code handling, neutral fallback and point conversion. The full M4 run also checks all test logits and scorecard probabilities against model outputs, with absolute tolerances of 1e-9 and 1e-12. No individual explanations are committed.
 
 **Next experiment.** Compare tuning budgets against the fixed baselines using training folds only. Reserve a newly sourced, dated cohort for independent confirmation before making any claim of generalization.
+
+## 2026-12-28 · M5 · Tuning under an equal trial budget
+
+[Starting commit](https://github.com/theogg17/credits-project/commit/490cbaebcfac300fd75b1a31806b275b972fbd65) · [Notebook](../notebooks/tuning.ipynb) · [Parameters and environment](../reports/m5/run.json)
+
+**Question.** Can tuned XGBoost or LightGBM reduce mean outer-fold log loss relative to the fixed M4 scorecard and M2 seven-leaf model? All scores here use raw probabilities. The calibration partition and earlier policy analysis remain untouched.
+
+**Selection.** Five stratified outer folds cover the original 5,922 training rows. Each outer training portion contains three stratified inner folds. Each library starts an independent 16-trial Optuna study within each outer split, with six random startup trials followed by ten TPE proposals. Minimize unweighted mean inner log loss. Refit the selected configuration on that outer training portion and predict the excluded fold. Refit the scorecard's supervised bins and coefficients in every outer split. The tree input encoding is row-wise and fixed, so it can be cached before inner splitting.
+
+Choose the family by mean outer log loss. Independently repeat the same search on all training rows for each library to obtain final configurations. This gives 2 × 6 × 16 = 192 trials, or 576 inner fits. The budget equalizes trial counts, not CPU time. No pruning or early stopping. The [trial log](../reports/m5/trials.csv) contains zero-based trial numbers, all fold losses, elapsed times and parameters. Empty cells indicate parameters specific to the other library.
+
+| Search dimensions | Range |
+|---|---|
+| Both libraries | 60–240 trees in steps of 30, learning rate 0.02–0.15 and L2 0.1–30 on log scales |
+| Both libraries | Row fraction 0.65–1 and column fraction 0.55–1 |
+| XGBoost | Depth 2–5, minimum child weight 5–60 |
+| LightGBM | 5–24 leaves, minimum 30–150 samples per leaf |
+
+**Results.** [Outer folds](../reports/m5/outer.csv) · [Test and timings](../reports/m5/test.csv) · [Paired intervals](../reports/m5/paired_loss.csv)
+
+| Family | Mean outer loss | Test loss | Test ROC AUC | Median batch ms |
+|---|---:|---:|---:|---:|
+| Scorecard | 0.52854 | 0.54124 | 0.80444 | 14.52 |
+| LightGBM | 0.52985 | 0.54335 | 0.80045 | 9.20 |
+| XGBoost | 0.53060 | 0.54437 | 0.79949 | 6.50 |
+| Boost 7 | 0.53137 | 0.54508 | 0.79907 | 8.43 |
+
+**Compute cost.** Trials took 21.87 s for LightGBM and 27.96 s for XGBoost in aggregate. This excludes feature caching, refits and orchestration. Batch time measures 1,974 rows including preprocessing, one warm-up then the median of 11 calls with one thread. Timings are machine-dependent. Neither final search improved upon its best random startup configuration. That observation is specific to these seeds and ranges.
+
+**Decision.** Use the scorecard as the research reference for subsequent work. The difference in test log loss for LightGBM minus scorecard was +0.00211, with a paired 95% interval of [−0.00413, +0.00847]. All three contrasts include zero. These are marginal percentile intervals from 5,000 stratified paired resamples conditional on fitted models. They omit selection and retraining uncertainty. The test set has been inspected repeatedly, and earlier work informed the baselines. Do not claim superiority or treat this as an independent validation.
+
+**Reproduce.** Run `python -m risk.replay` to refit the four finalists and check all 16 test metrics within 1e-6 of the saved values. For a new full search run `python -m risk.m5` then `python -m risk.m5_plot`. These commands refresh M5 outputs in place. Preserve the prior run in Git before refreshing. The CI workflow tests the search on synthetic data and replays the finalists instead of rerunning all 192 trials.

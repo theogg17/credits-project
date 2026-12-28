@@ -8,6 +8,21 @@ The highest-risk tenth had an observed delinquency rate of 89.4%, compared with 
 
 ![Held-out deciles and calibration curve](reports/performance.png)
 
+## M5 · Does tuning justify the extra complexity?
+
+[Tuning notebook](notebooks/tuning.ipynb) · [Experiment register](docs/experiments.md) · [All 192 trials](reports/m5/trials.csv) · [Test metrics](reports/m5/test.csv)
+
+The scorecard had the lowest mean log loss across five outer folds. Optuna tuned XGBoost and LightGBM on three inner folds per search. All paired test intervals for the change in log loss include zero. The scorecard stays our research reference because it combines competitive probability estimates with an auditable points table.
+
+| Model | Outer log loss ↓ | Test ROC AUC ↑ | Test log loss ↓ |
+|---|---:|---:|---:|
+| Scorecard | **0.52854** | **0.80444** | **0.54124** |
+| LightGBM | 0.52985 | 0.80045 | 0.54335 |
+| XGBoost | 0.53060 | 0.79949 | 0.54437 |
+| Boost 7 | 0.53137 | 0.79907 | 0.54508 |
+
+![Final search and paired bootstrap differences](reports/m5/tuning.png)
+
 ## M4 · Can an interpretable scorecard keep up?
 
 [Executed scorecard notebook](notebooks/scorecard.ipynb) · [Experiment register](docs/experiments.md) · [Point lookup](reports/m4/scorecard.csv) · [SHAP ranking](reports/m4/shap.csv)
@@ -58,7 +73,10 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m risk.study
 python -m risk.m4
+python -m risk.replay
 ```
+
+The replay checks saved M5 finalists. To repeat all 576 inner fits and refresh the figure, run `python -m risk.m5` followed by `python -m risk.m5_plot`.
 
 On Windows PowerShell activate with `.venv\\Scripts\\Activate.ps1`. For interactive exploration, install JupyterLab with `python -m pip install jupyterlab` and run `jupyter lab notebooks/heloc.ipynb`.
 
