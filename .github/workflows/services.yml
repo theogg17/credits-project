@@ -1,0 +1,32 @@
+name: Local stack
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and start the local stack
+        run: docker compose up --build -d --wait --wait-timeout 300
+      - name: Exercise model registry and API contracts
+        run: docker compose exec -T api python -m unittest discover -s checks -v
+      - name: Exercise the dashboard in Chrome
+        run: |
+          python -m pip install playwright
+          python checks/browser.py
+      - name: Verify restart and registry reuse
+        run: |
+          curl -fsS http://127.0.0.1:8000/v1/monitor | jq -e '.release' > /tmp/first.json
+          docker compose restart api
+          docker compose up -d --wait --wait-timeout 180
+          curl --retry 12 --retry-connrefused -fsS http://127.0.0.1:8000/v1/monitor | jq -e '.release' > /tmp/next.json
+          diff /tmp/first.json /tmp/next.json
+      - if: failure()
+        run: docker compose logs --tail 90 api mlflow
+      - if: always()
+        run: docker compose down -v

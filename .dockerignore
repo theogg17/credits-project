@@ -1,0 +1,13 @@
+*
+!requirements-service.txt
+!risk/
+!risk/*.py
+!service/
+!service/*.py
+!service/index.html
+!migrations/
+!migrations/**
+!alembic.ini
+**/__pycache__
+!checks/
+!checks/*.py
