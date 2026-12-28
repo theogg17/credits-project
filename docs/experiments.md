@@ -115,3 +115,13 @@ Choose the family by mean outer log loss. Independently repeat the same search o
 - **Calibration.** Added [Wilson intervals](../reports/m8/reliability.csv) via `python -m risk.diagnostics`. The 60–70% band has 145 events among 206 accounts, about 70.4% observed versus 65.3% predicted. The 95% interval for that frequency is 63.8–76.2%. These pointwise intervals assume independent rows and condition on the fitted card.
 - **Warehouse and service.** Count dispositions once, release database resources on failed startup and reject unsupported delinquency codes or inquiry counts exceeding the total. Other apparent count inconsistencies actually occur in the benchmark. Avoid imposing unsupported accounting identities.
 - **Monitoring and delivery.** Prevent a late refresh from replacing newer results or enabling the submit button during scoring. Add CI linting, execution of all HELOC notebooks and a regression check on the reliability report. Move detailed HELOC analysis out of the landing page.
+
+## 2026-12-28 · M9 · SBA temporal evaluation
+
+The reviewed HELOC revision passed [research and warehouse checks](https://github.com/theogg17/credits-project/actions/runs/52410250518) and [Compose and browser tests](https://github.com/theogg17/credits-project/actions/runs/52410250623) before this experiment.
+
+[Study design and limitations](temporal.md) · [Executed notebook](../notebooks/temporal.ipynb) · [Source manifest](../reports/m9/run.json)
+
+**Question.** Does annual refitting reduce 24-month charge-off log loss compared with a frozen logistic model? The separate SBA source covers funded business loans. Its predictors and outcome differ from HELOC, so no transfer of the fitted model is assumed.
+
+**Result.** Evaluated 160,385 disbursements from FY2017–19, including 103,172 in the two fiscal years when the policies differed. Refitting reduced pooled log loss by 0.000041. FY2019 reversed the direction despite better ranking. Retain the HELOC demo unchanged and keep this analysis as a research benchmark.

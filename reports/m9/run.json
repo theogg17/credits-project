@@ -1,0 +1,31 @@
+{
+  "source": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2010_FY2019_asof_260930.csv",
+  "sha256": "39aa32b71fb5dbb4bfb178c9b3d597c92bb6903622027c2f8360d13e57d0abb2",
+  "rows": 545751,
+  "disposition": {
+    "eligible": 471634,
+    "missing_funding": 67051,
+    "after_window": 6618,
+    "before_approval": 424,
+    "inconsistent_event": 12,
+    "immature": 12
+  },
+  "horizon_months": 24,
+  "delay_days": 90,
+  "features": [
+    "GrossApproval",
+    "InitialInterestRate",
+    "FixedorVariableInterestInd",
+    "ProcessingMethod",
+    "RevolverStatus",
+    "NaicsCode"
+  ],
+  "refit_minus_frozen": {
+    "loans": 103172,
+    "months": 24,
+    "refit_wins": 15,
+    "delta": -4.0765774552458975e-05,
+    "omit_month_min": -8.754389056217725e-05,
+    "omit_month_max": -1.6036976333688784e-06
+  }
+}

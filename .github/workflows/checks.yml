@@ -29,12 +29,12 @@ jobs:
           for path in Path("notebooks").glob("*.ipynb"):
               nbformat.validate(nbformat.read(path, as_version=4))
           PYTHON
-      - name: Execute HELOC notebooks
+      - name: Execute research notebooks
         run: |
           python - <<'PYTHON'
           import nbformat
           from nbclient import NotebookClient
-          for name in ("heloc", "scorecard", "tuning"):
+          for name in ("heloc", "scorecard", "tuning", "temporal"):
               notebook = nbformat.read(f"notebooks/{name}.ipynb", as_version=4)
               NotebookClient(notebook, timeout=180, kernel_name="python3").execute()
           PYTHON

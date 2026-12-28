@@ -1,13 +1,26 @@
-# HELOC | Credit risk modeling and monitoring
+# Credit risk | Model validation and monitoring
 
 [![Research checks](https://github.com/theogg17/credits-project/actions/workflows/checks.yml/badge.svg)](https://github.com/theogg17/credits-project/actions/workflows/checks.yml)
 [![Local stack](https://github.com/theogg17/credits-project/actions/workflows/services.yml/badge.svg)](https://github.com/theogg17/credits-project/actions/workflows/services.yml)
 
-**Can a transparent scorecard compete with tuned gradient boosting?** On 1,974 historical test accounts, the scorecard achieved **0.8044 ROC AUC** and **0.1796 Brier score**. Its small log-loss advantage over the tree models is uncertain. This project follows the evidence from raw data and nested validation through PostgreSQL, a versioned MLflow model and a FastAPI dashboard.
+**When should a lender refresh a model?** In FY2019, an annual refit improved ROC AUC from **0.714 to 0.738** but predicted **456 charge-offs** where 250 were recorded. This repository explores the trade-off between ranking and calibration through two independent studies.
 
-[Scorecard notebook](notebooks/scorecard.ipynb) · [Tuning study](notebooks/tuning.ipynb) · [Experiment register](docs/experiments.md) · [Service guide](docs/services.md)
+| Study | Design | Evidence |
+|---|---|---|
+| SBA 7(a) · Business loans | 545,751 source records, 160,385 out-of-time evaluations, three fiscal years | [Temporal notebook](notebooks/temporal.ipynb) · [Backtest and limitations](docs/temporal.md) |
+| HELOC · Home equity credit | 10,459 records, 192 tuning trials, 1,974 held-out predictions | [Scorecard](notebooks/scorecard.ipynb) · [Nested validation](notebooks/tuning.ipynb) · [Experiment register](docs/experiments.md) |
 
-## Run the demo
+## SBA · Annual refit versus a frozen model
+
+The model estimates a recorded charge-off within 24 months of first funding. Each fit uses loans with complete outcome windows plus a 90-day reporting margin. Over FY2018–19, annual refitting reduced average log loss only slightly, from 0.043431 to 0.043391. The advantage reversed in FY2019. **Model promotion should account for calibration as well as ranking.**
+
+![Annual comparison on funding cohorts](reports/m9/temporal.png)
+
+## HELOC · Run the local demo
+
+The separate HELOC scorecard estimates serious delinquency within 24 months. It achieved **0.8044 ROC AUC** and **0.1796 Brier score**. Its small log-loss advantage over tuned trees remains uncertain. The API checks all 1,974 test predictions against the MLflow artifact before it starts accepting requests.
+
+[Service guide](docs/services.md) · [API](service/api.py) · [Warehouse](docs/warehouse.md) · [Monitoring](service/monitor.py)
 
 From the repository root with Docker Compose v2 installed:
 
@@ -28,6 +41,20 @@ Open the [dashboard](http://127.0.0.1:8000/), [Swagger UI](http://127.0.0.1:8000
 | Do predicted risks match observed rates? | [Calibration by band with 95% intervals](reports/m8/reliability.csv) |
 | How does the pipeline recover from errors? | [PostgreSQL lineage and rollback](docs/warehouse.md) · [Integration tests](tests/test_m6.py) |
 | Which model serves a request? | [Registry and startup checks](service/release.py) · [API](service/api.py) |
+
+## Reproduce the research
+
+Use Python 3.12 in a clean virtual environment. The SBA and HELOC notebooks cover different targets. Their AUCs should not be compared directly.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m risk.replay
+python -m risk.temporal
+python -m risk.temporal_plot
+```
+
+The SBA download is about 244 MiB and includes identifying fields. Keep it local. The [temporal notebook](notebooks/temporal.ipynb) needs only the published aggregates. The [HELOC instructions](docs/heloc.md) include the full tuning commands.
 
 ## Scope
 
