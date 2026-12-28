@@ -8,6 +8,12 @@ The highest-risk tenth had an observed delinquency rate of 89.4%, compared with 
 
 ![Held-out deciles and calibration curve](reports/performance.png)
 
+## M6 · Can the database reproduce the model evaluation?
+
+[PostgreSQL setup and schema](docs/warehouse.md) · [ETL](risk/warehouse.py) · [Audit SQL](sql/audit.sql) · [Aggregate results](reports/m6/audit.json)
+
+A versioned PostgreSQL 16 pipeline tracks the source snapshot, feature contract, fitted scorecard and held-out predictions. The SQL view joins outcomes after scoring and reproduces the scorecard's **0.179624 Brier score** across **1,974 test records**. The loader checks repeated imports for drift. Integration tests cover rollback, duplicate loads and model history. The Python experiments still run without a database.
+
 ## M5 · Does tuning justify the extra complexity?
 
 [Tuning notebook](notebooks/tuning.ipynb) · [Experiment register](docs/experiments.md) · [All 192 trials](reports/m5/trials.csv) · [Test metrics](reports/m5/test.csv)

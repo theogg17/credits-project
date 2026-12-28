@@ -1,0 +1,17 @@
+{
+  "brier": 0.1796244635,
+  "feature_version": "heloc-raw-v1",
+  "mean_prediction": 0.5209256837,
+  "model_version": "woe-logit-v1",
+  "observed": 0.5202634245,
+  "partitions": {
+    "calibration": 1974,
+    "duplicate": 1,
+    "test": 1974,
+    "train": 5922,
+    "unscorable": 588
+  },
+  "run_id": "452d42b247cfd3cf88d76f9a88940cf28f04920c488fb4ac0f76cf7f61de78f1",
+  "scored": 1974,
+  "snapshot_id": "2b42f5fa06aba6a9d88dc7ced3af2e50c025dcfdd52bf773bca54bd9b31f66d9"
+}

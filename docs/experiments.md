@@ -68,3 +68,17 @@ Choose the family by mean outer log loss. Independently repeat the same search o
 **Decision.** Use the scorecard as the research reference for subsequent work. The difference in test log loss for LightGBM minus scorecard was +0.00211, with a paired 95% interval of [−0.00413, +0.00847]. All three contrasts include zero. These are marginal percentile intervals from 5,000 stratified paired resamples conditional on fitted models. They omit selection and retraining uncertainty. The test set has been inspected repeatedly, and earlier work informed the baselines. Do not claim superiority or treat this as an independent validation.
 
 **Reproduce.** Run `python -m risk.replay` to refit the four finalists and check all 16 test metrics within 1e-6 of the saved values. For a new full search run `python -m risk.m5` then `python -m risk.m5_plot`. These commands refresh M5 outputs in place. Preserve the prior run in Git before refreshing. The CI workflow tests the search on synthetic data and replays the finalists instead of rerunning all 192 trials.
+
+## 2026-12-28 · M6 · Database replay and lineage
+
+[Starting commit](https://github.com/theogg17/credits-project/commit/f0137cf4cfaa2bc46498789fda2dc2ddd5d6c5b4) · [Runbook](warehouse.md) · [Migration](../migrations/versions/0001_heloc.py) · [Audit](../reports/m6/audit.json)
+
+**Question.** Can an independent SQL aggregation recover the M5 scorecard's Brier score while tracing each prediction to its source row, split and fitted model?
+
+**Method.** Use the M4 scorecard selected in M5 with unchanged partitions. Retain outcomes separately. The database accepts predictions only for test records from the run's snapshot. Compare every stored field, label, score and artifact against the prepared batch. Compute mean squared probability error in PostgreSQL.
+
+**Reference run.** PostgreSQL 16.2 in single-user mode executed the DDL and received the prepared batch via SQL inserts. The 10,459 records include 5,922 training, 1,974 calibration, 1,974 test, 588 unscorable and one duplicate. The mean predicted risk was 0.520926 versus observed frequency 0.520263. SQL returned Brier 0.1796244635, matching the M5 reference. The public report contains aggregates and version IDs only.
+
+**Integration protocol.** The PostgreSQL 16 service in CI runs the SQLAlchemy and psycopg COPY path. It cycles the Alembic migration on an empty database, exercises independent loads across processes, inserts a second model release under rollback, rejects a training-row prediction and detects changed stored predictions. See [integration tests](../tests/test_m6.py).
+
+**Decision.** Retain a single transactional batch at this scale. The model remains a historical research reference. Database replay verifies data consistency and leaves predictive performance unchanged.

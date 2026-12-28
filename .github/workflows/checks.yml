@@ -34,3 +34,44 @@ jobs:
           notebook = nbformat.read("notebooks/tuning.ipynb", as_version=4)
           NotebookClient(notebook, timeout=120, kernel_name="python3").execute()
           PYTHON
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: heloc_ci
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d heloc_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci_only@localhost:5432/heloc_ci
+      HELOC_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Exercise both migration directions on an empty CI database
+        run: |
+          python -m alembic upgrade head
+          python -m alembic downgrade base
+          python -m alembic upgrade head
+      - run: python -m unittest discover -s tests -p test_m6.py -v
+      - name: Verify committed loads across processes
+        run: |
+          python -m risk.warehouse
+          python -m risk.warehouse
+          python - <<'PYTHON'
+          from risk.warehouse import engine
+          with engine().connect() as conn:
+              counts = conn.exec_driver_sql("SELECT count(*), sum(scored) FROM heloc.performance").one()
+              assert tuple(counts) == (1, 1974), counts
+          PYTHON
+      - run: python -m risk.audit
