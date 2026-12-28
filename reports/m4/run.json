@@ -1,0 +1,13 @@
+{
+  "seed": 1729,
+  "input_sha256": "e5a914f742ad7f8472c5417902ec06b321ebc5de1d68ec13f136d62c87a7fbf3",
+  "training_rows": 5922,
+  "test_rows": 1974,
+  "shap_base_log_odds": 0.09538035741057735,
+  "base_points": 598.0730398142439,
+  "points_at_even_odds": 600,
+  "points_to_double_good_odds": 20,
+  "smoothing": 0.5,
+  "quantile_bins": 6,
+  "logistic_C": 0.1
+}

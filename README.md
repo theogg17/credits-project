@@ -8,7 +8,15 @@ The highest-risk tenth had an observed delinquency rate of 89.4%, compared with 
 
 ![Held-out deciles and calibration curve](reports/performance.png)
 
-## Experiment
+## M4 · Can an interpretable scorecard keep up?
+
+[Executed scorecard notebook](notebooks/scorecard.ipynb) · [Experiment register](docs/experiments.md) · [Point lookup](reports/m4/scorecard.csv) · [SHAP ranking](reports/m4/shap.csv)
+
+A logistic model with weight-of-evidence bins achieved **0.8044 AUC** and **0.5412 log loss** on the same test accounts. The raw boosted model reached 0.7991 and 0.5451. This follow-up reuses an inspected split, so the small difference is exploratory. The points model remains a challenger. Higher points mean lower risk, with 20 points doubling the fitted odds of staying current relative to serious delinquency.
+
+![Scorecard and grouped SHAP](reports/m4/comparison.png)
+
+## M1–M3 · Original experiment
 
 The positive class is `RiskPerformance = Bad`, serious delinquency of 90+ days within 24 months. The study predicts repayment performance on observed accounts. It cannot infer which rejected applicants would have repaid.
 
@@ -49,6 +57,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m risk.study
+python -m risk.m4
 ```
 
 On Windows PowerShell activate with `.venv\\Scripts\\Activate.ps1`. For interactive exploration, install JupyterLab with `python -m pip install jupyterlab` and run `jupyter lab notebooks/heloc.ipynb`.
