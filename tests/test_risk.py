@@ -51,6 +51,12 @@ class ContractTests(unittest.TestCase):
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_invalid_policy_samples(self):
+        for y, p in [([0, 0], [.5, .4]), ([0, 1], [np.nan, .3]), ([0, 1], [.4]),
+                     ([0, 1], [1.1, .2])]:
+            with self.assertRaises(ValueError):
+                scenario(y, p, .5, .1, 5)
+
     def test_prior_shift(self):
         self.assertAlmostEqual(shift(.5, .5, .1), .1)
         np.testing.assert_allclose(shift([.1, .9], .3, .3), [.1, .9])
@@ -67,3 +73,13 @@ class EvaluationTests(unittest.TestCase):
         result = intervals([1, 1, 0, 0], p, p, repeats=20)
         np.testing.assert_allclose(result.auc, .5)
         np.testing.assert_allclose(result.delta_vs_score, 0)
+
+
+class ReliabilityTests(unittest.TestCase):
+    def test_edges_and_intervals(self):
+        from risk.diagnostics import reliability
+        table = reliability([0, 0, 1, 1], [0., .1, .95, 1.])
+        self.assertEqual(table.n.tolist(), [1, 1, 2])
+        self.assertTrue((table.wilson_low >= 0).all())
+        self.assertTrue((table.wilson_high <= 1).all())
+        self.assertAlmostEqual(table.wilson_high.iloc[0], .79345, places=4)

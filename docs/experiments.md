@@ -106,3 +106,12 @@ Choose the family by mean outer log loss. Independently repeat the same search o
 **Decision.** Keep the labeled holdout panel separate from the latest 500 API calls. Show p95 latency and separate 4xx and 5xx counts immediately. Wait for 100 valid requests before displaying demo PSI. We do not interpret a random split as a time series or use synthetic traffic to measure realized delinquency. M9 should introduce dated data and a genuinely out-of-time test.
 
 **End-to-end evidence.** [Compose run](https://github.com/theogg17/credits-project/actions/runs/52403178547) · [Research and PostgreSQL checks](https://github.com/theogg17/credits-project/actions/runs/52403178675). The three containers passed readiness checks. Chrome exercised both chart modes, changed the example and checked mobile width. Restarting the API preserved the MLflow release and warehouse identity.
+
+## 2026-12-28 · Review before temporal research
+
+[Reviewed revision](https://github.com/theogg17/credits-project/commit/74aa858b7662d7de86ce3c2c70867eee3a2468de)
+
+- **Data and modeling.** Replayed the four M5 finalists and all 16 metrics. Enforced exact index alignment in supervised WoE fitting. Rejected single-class scenarios, malformed probability vectors and nonfinite payoffs. The repeatedly inspected test set remains exploratory.
+- **Calibration.** Added [Wilson intervals](../reports/m8/reliability.csv) via `python -m risk.diagnostics`. The 60–70% band has 145 events among 206 accounts, about 70.4% observed versus 65.3% predicted. The 95% interval for that frequency is 63.8–76.2%. These pointwise intervals assume independent rows and condition on the fitted card.
+- **Warehouse and service.** Count dispositions once, release database resources on failed startup and reject unsupported delinquency codes or inquiry counts exceeding the total. Other apparent count inconsistencies actually occur in the benchmark. Avoid imposing unsupported accounting identities.
+- **Monitoring and delivery.** Prevent a late refresh from replacing newer results or enabling the submit button during scoring. Add CI linting, execution of all HELOC notebooks and a regression check on the reliability report. Move detailed HELOC analysis out of the landing page.

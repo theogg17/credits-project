@@ -44,6 +44,8 @@ class Evidence(TransformerMixin, BaseEstimator):
 
     def fit(self, X, y):
         _validate(X)
+        if isinstance(y, pd.Series) and not X.index.equals(y.index):
+            raise ValueError("Feature and target rows must align")
         if self.alpha <= 0 or self.bins < 2 or set(y) != {0, 1}:
             raise ValueError("Need positive smoothing, at least two bins and both classes")
         self.feature_names_in_ = X.columns.to_numpy()

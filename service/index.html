@@ -66,9 +66,11 @@ function chart(){
  el('chart').innerHTML=s+'<text x="295" y="258" text-anchor="middle">Predicted risk · 10 percentage point bands</text></svg>';
  put('note',cal?'Average prediction '+pct(h.predicted)+' vs. '+pct(h.observed)+' observed on the test split. Values describe this sample only.':'PSI compares score distributions. This random split has no calendar dates and cannot measure drift over time.');
 }
+let revision=0, scoring=false;
 async function refresh(){
+ const token=++revision;
  try{
- data=await api('monitor');const {historical:h,window:w,release:r}=data;
+ const next=await api('monitor');if(token!==revision)return;data=next;const {historical:h,window:w,release:r}=data;
  put('total',h.n.toLocaleString('en-US'));for(const k of ['auc','brier','psi'])put(k,h[k].toFixed(4));
  put('status','●  Online · Model v'+r.version);el('status').className='pill';put('identity',r.run_id);
  el('ml').href='http://127.0.0.1:5000/#/experiments/'+r.experiment+'/runs/'+r.tracking_run;
@@ -76,19 +78,19 @@ async function refresh(){
  put('latency',w.p95_ms===null?'—':w.p95_ms.toFixed(1)+' ms');put('livepsi',w.psi===null?'—':w.psi.toFixed(4));
  put('sample',w.psi===null?'Distribution comparison needs '+(100-w.valid)+' more valid examples. Counters reset on restart.':'Synthetic traffic can concentrate in one band. A high PSI here does not imply a portfolio shift.');
  chart();
- if(!example)example=await api('example');el('run').disabled=false;
- }catch{put('status','Offline · Data may be stale');el('status').className='pill error';el('run').disabled=true}
+ if(!example)example=await api('example');el('run').disabled=scoring;
+ }catch{if(token!==revision)return;put('status','Offline · Data may be stale');el('status').className='pill error';el('run').disabled=true}
 }
 for(const k of ['cal','dist'])el(k).onclick=()=>{mode=k;chart()};
 for(const k of ['score','util','inq'])el(k).oninput=()=>{put(k+'Out',el(k).value+(k==='util'?'%':''));put('points','—');put('prob','—');put('message','Score the updated profile to see the result.')};
 el('run').onclick=async()=>{
- const fields=['run','score','util','inq'];fields.forEach(k=>el(k).disabled=true);
+ scoring=true;const fields=['run','score','util','inq'];fields.forEach(k=>el(k).disabled=true);
  try{
  const body={...example,ExternalRiskEstimate:+el('score').value,NetFractionRevolvingBurden:+el('util').value,MSinceMostRecentInqexcl7days:+el('inq').value};
  const r=await api('score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  put('points',r.points.toFixed(1));put('prob',pct(r.probability));put('message','Research only. No lending decisions.');
  }catch{put('message','Scoring failed. Check the service and retry.');put('points','—');put('prob','—')}
- finally{fields.forEach(k=>el(k).disabled=false);await refresh()}
+ finally{scoring=false;fields.forEach(k=>el(k).disabled=false);await refresh()}
 };
 refresh();setInterval(refresh,10000);
 </script>

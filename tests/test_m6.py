@@ -4,11 +4,11 @@ import unittest
 from collections import Counter
 from dataclasses import replace
 from io import BytesIO
-from urllib.error import HTTPError
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from sqlalchemy import text
 from psycopg.errors import ForeignKeyViolation
+from sqlalchemy import text
 
 from risk.data import TARGET, _download
 from risk.warehouse import EXPECTED, digest, engine, persist, prepare

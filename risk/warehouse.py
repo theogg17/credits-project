@@ -1,6 +1,7 @@
 """Transactional HELOC warehouse. Only the verified historical snapshot is supported."""
 import json
 import os
+from collections import Counter
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -52,7 +53,7 @@ def prepare():
     features = [(i, label, row) for i, (label, row) in
                 enumerate(zip(labels, fields.to_dict("records")), 1)]
     outcomes = list(enumerate(raw[TARGET].eq("Bad").tolist(), 1))
-    if len(fields.columns) != 23 or {k: labels.tolist().count(k) for k in EXPECTED} != EXPECTED:
+    if len(fields.columns) != 23 or Counter(labels) != EXPECTED:
         raise ValueError("Unexpected cohort composition")
     snapshot = digest([DIGEST, FEATURE_VERSION, SEED, labels.tolist(), fields.columns.tolist()])
     with threadpool_limits(limits=1):

@@ -13,10 +13,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - run: python -m pip install ruff==0.17.8
+      - run: python -m ruff check risk service tests checks
       - run: python -m unittest discover -s tests -v
       - run: python -m risk.study
       - run: python -m risk.m4
       - run: python -m risk.replay
+      - run: python -m risk.diagnostics && git diff --exit-code -- reports/m8/reliability.csv
       - run: python -m pip install nbformat nbclient ipykernel
       - name: Validate all notebooks
         run: |
@@ -26,13 +29,14 @@ jobs:
           for path in Path("notebooks").glob("*.ipynb"):
               nbformat.validate(nbformat.read(path, as_version=4))
           PYTHON
-      - name: Execute tuning notebook
+      - name: Execute HELOC notebooks
         run: |
           python - <<'PYTHON'
           import nbformat
           from nbclient import NotebookClient
-          notebook = nbformat.read("notebooks/tuning.ipynb", as_version=4)
-          NotebookClient(notebook, timeout=120, kernel_name="python3").execute()
+          for name in ("heloc", "scorecard", "tuning"):
+              notebook = nbformat.read(f"notebooks/{name}.ipynb", as_version=4)
+              NotebookClient(notebook, timeout=180, kernel_name="python3").execute()
           PYTHON
   warehouse:
     runs-on: ubuntu-latest

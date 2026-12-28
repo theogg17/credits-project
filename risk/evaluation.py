@@ -39,9 +39,14 @@ def shift(p, source, target):
 
 
 def scenario(y, p, source, target, loss, gain=1):
-    if min(loss, gain) <= 0:
+    if not np.isfinite([loss, gain]).all() or min(loss, gain) <= 0:
         raise ValueError("Positive payoffs required")
     y = np.asarray(y)
+    p = np.asarray(p, dtype=float)
+    if y.ndim != 1 or y.shape != p.shape or set(y) != {0, 1}:
+        raise ValueError("Aligned vectors with both outcome classes required")
+    if not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
+        raise ValueError("Expected valid probabilities")
     weights = np.where(y == 1, target / y.sum(), (1 - target) / (1 - y).sum())
     cutoff = gain / (gain + loss)
     accept = shift(p, source, target) < cutoff

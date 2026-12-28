@@ -9,3 +9,4 @@ __pycache__/
 state/
 mlruns/
 mlartifacts/
+.ruff_cache/

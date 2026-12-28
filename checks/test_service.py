@@ -53,6 +53,12 @@ class ServiceTests(unittest.TestCase):
             self.assertIsNone(window["psi"])
             self.assertGreater(window["p95_ms"], 0)
 
+    def test_unseen_categories_and_inconsistent_counts(self):
+        with self.client() as c:
+            for field, value in [("MaxDelqEver", 0), ("MaxDelq2PublicRecLast12M", 8),
+                                 ("NumInqLast6Mexcl7days", 2)]:
+                self.assertEqual(c.post("/v1/score", json={**EXAMPLE, field: value}).status_code, 422)
+
     def test_invalid_payloads(self):
         with self.client() as c:
             for row in [{}, dict(EXAMPLE, RiskPerformance="Bad"), dict(EXAMPLE, NumTotalTrades=-7),

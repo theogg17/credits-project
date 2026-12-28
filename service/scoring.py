@@ -34,8 +34,11 @@ def validate(self):
             raise ValueError(f"Unsupported missing code for {key}")
         if (key.startswith("Percent") or key == "ExternalRiskEstimate") and v > 100:
             raise ValueError(f"Invalid scale for {key}")
-        if key.startswith("MaxDelq") and v > 9:
+        if (key == "MaxDelqEver" and v not in range(2, 9)) or (
+                key == "MaxDelq2PublicRecLast12M" and v not in {*range(8), 9}):
             raise ValueError("Invalid delinquency category")
+    if self.NumInqLast6Mexcl7days > self.NumInqLast6M:
+        raise ValueError("Inquiries excluding recent days cannot exceed total inquiries")
     return self
 
 

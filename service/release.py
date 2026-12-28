@@ -8,6 +8,7 @@ from mlflow import MlflowClient
 from sqlalchemy import text
 
 from risk.warehouse import MODEL_VERSION, engine, persist, prepare
+
 from .monitor import historical
 from .scoring import Profile, Scorecard
 
@@ -67,13 +68,15 @@ def register(batch, summary, root):
 def bootstrap():
     batch = prepare()
     db = engine()
-    with db.begin() as conn:
-        persist(conn, batch)
-        stored = conn.scalar(text("SELECT artifact FROM heloc.model_run WHERE run_id=:id"),
-                             {"id": batch.run})
+    try:
+        with db.begin() as conn:
+            persist(conn, batch)
+            stored = conn.scalar(text("SELECT artifact FROM heloc.model_run WHERE run_id=:id"),
+                                 {"id": batch.run})
+    finally:
+        db.dispose()
     summary = benchmark(batch, Scorecard(stored, batch.snapshot, batch.run))
     root = Path(os.environ.get("HELOC_STATE", "state")).resolve()
     card, release = register(batch, summary, root)
     benchmark(batch, card)
-    db.dispose()
     return card, release, summary

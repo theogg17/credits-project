@@ -15,6 +15,10 @@ class ScorecardTests(unittest.TestCase):
                                "MaxDelqEver": [1, 2, 1, 2, 1, 2, 1, 2]})
         self.y = np.array([1, 1, 0, 1, 0, 0, 1, 0])
 
+    def test_permuted_label_index(self):
+        with self.assertRaisesRegex(ValueError, "align"):
+            Evidence().fit(self.x, pd.Series(self.y, index=self.x.index[::-1]))
+
     def test_smoothing_and_iv(self):
         enc = Evidence().fit(self.x, self.y)
         self.assertTrue(np.isfinite(enc.table_.woe).all())
