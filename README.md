@@ -1,4 +1,31 @@
-# Credit risk | What does bureau history add to a credit score?
+# HELOC | Credit risk modeling and monitoring
+
+[![Research checks](https://github.com/theogg17/credits-project/actions/workflows/checks.yml/badge.svg)](https://github.com/theogg17/credits-project/actions/workflows/checks.yml)
+[![Local stack](https://github.com/theogg17/credits-project/actions/workflows/services.yml/badge.svg)](https://github.com/theogg17/credits-project/actions/workflows/services.yml)
+
+**Can a transparent scorecard compete with tuned gradient boosting?** On 1,974 historical test accounts, the scorecard achieved **0.8044 ROC AUC** and **0.1796 Brier score**. Its small log-loss advantage over the tree models is uncertain. This project follows the evidence from raw data and nested validation through PostgreSQL, a versioned MLflow model and a FastAPI dashboard.
+
+[Scorecard notebook](notebooks/scorecard.ipynb) · [Tuning study](notebooks/tuning.ipynb) · [Experiment register](docs/experiments.md) · [Service guide](docs/services.md)
+
+## Run the demo
+
+From the repository root with Docker Compose v2 installed:
+
+```bash
+docker compose up --build -d --wait
+```
+
+Open the [dashboard](http://127.0.0.1:8000/), [Swagger UI](http://127.0.0.1:8000/docs) or [MLflow](http://127.0.0.1:5000/). Use **Score example** to try a synthetic profile. Stop with `docker compose down`. The database and registry persist locally. There is no public scoring endpoint.
+
+![HELOC dashboard showing held-out calibration and the synthetic profile simulator](reports/m8/dashboard.png)
+
+## M7–M8 · Serving and monitoring
+
+- **Serving.** The API verifies the registered JSON model against all 1,974 held-out predictions before becoming ready. A score returns the model run ID. [API code](service/api.py) · [Registry and parity check](service/release.py)
+- **Monitoring.** Inspect calibration, train/test score distributions, rolling p95 latency and error counts. The [reference PSI of 0.0041](reports/m8/benchmark.json) compares random splits. A separate demo PSI appears after 100 valid example requests. [Monitoring code](service/monitor.py)
+- **Scope.** This is a local research demo for a resampled historical cohort. Use synthetic inputs only. It makes no lending decisions. Independent temporal validation remains open.
+
+## What does bureau history add to an external score?
 
 [Executed notebook](notebooks/heloc.ipynb) · [Model comparison](reports/validation.csv) · [Policy scenarios](reports/scenarios.csv) · [Tests](tests/test_risk.py)
 

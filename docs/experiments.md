@@ -84,3 +84,25 @@ Choose the family by mean outer log loss. Independently repeat the same search o
 **Decision.** Retain a single transactional batch at this scale. The model remains a historical research reference. Database replay verifies data consistency and leaves predictive performance unchanged.
 
 **CI regression notes.** The first run encountered a transient HTTP 503 from the raw file host. The downloader now retries through the same pinned GitHub Contents resource and checks the original SHA-256 before caching. The invalid-partition fixture also confirmed that COPY raises psycopg's ForeignKeyViolation directly. The rollback test now asserts that specific driver error and verifies that no snapshot survived.
+
+## 2026-12-28 · M7 · Scorecard serving and registry
+
+[Starting commit](https://github.com/theogg17/credits-project/commit/b711639d9a94a9e9e1539fe1baceab2e33c64f1f) · [Service guide](services.md) · [Tests](../checks/test_service.py)
+
+**Question.** Does an independent single-profile implementation of the persisted M6 model reproduce the batch pipeline after an MLflow round trip?
+
+**Failure found.** The first implementation formatted numeric interval keys with integer boundaries. The training encoder had written decimal boundaries. Missing keys silently fell back to zero contribution, creating a maximum absolute probability discrepancy of about 0.489. The fix formats numeric boundaries identically and fails on absent numeric interval keys. The neutral fallback remains for previously unseen categorical levels and special codes.
+
+**Checks and decision.** Compare every held-out score before registration and again after loading the registered JSON. All 1,974 rows passed at absolute tolerance 1e-12 for probabilities and 1e-9 for points. Repeated registration of the same run reused the version. A synthetic fixture yielded 622.6108 points and probability 0.313538. Retain the parity gate on every startup. The API uses a single in-memory model and a local registry, with no automated promotion.
+
+## 2026-12-28 · M8 · Calibration and monitoring
+
+[Dashboard](../reports/m8/dashboard.png) · [Aggregate diagnostics](../reports/m8/benchmark.json) · [Browser checks](../checks/browser.py)
+
+**Question.** Can a reviewer distinguish historical prediction quality from the behavior of the demo service?
+
+**Evidence.** Mean risk was 52.09% against 52.03% observed. Score PSI was 0.004073 across ten fixed probability bins comparing 5,922 training rows against 1,974 held-out rows. The screenshot shows a single synthetic request. Its latency is illustrative and machine-dependent. Desktop and mobile views were exercised in Chromium.
+
+**Decision.** Keep the labeled holdout panel separate from the latest 500 API calls. Show p95 latency and separate 4xx and 5xx counts immediately. Wait for 100 valid requests before displaying demo PSI. We do not interpret a random split as a time series or use synthetic traffic to measure realized delinquency. M9 should introduce dated data and a genuinely out-of-time test.
+
+**End-to-end evidence.** [Compose run](https://github.com/theogg17/credits-project/actions/runs/52403178547) · [Research and PostgreSQL checks](https://github.com/theogg17/credits-project/actions/runs/52403178675). The three containers passed readiness checks. Chrome exercised both chart modes, changed the example and checked mobile width. Restarting the API preserved the MLflow release and warehouse identity.
