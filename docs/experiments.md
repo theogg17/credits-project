@@ -82,3 +82,5 @@ Choose the family by mean outer log loss. Independently repeat the same search o
 **Integration protocol.** The PostgreSQL 16 service in CI runs the SQLAlchemy and psycopg COPY path. It cycles the Alembic migration on an empty database, exercises independent loads across processes, inserts a second model release under rollback, rejects a training-row prediction and detects changed stored predictions. See [integration tests](../tests/test_m6.py).
 
 **Decision.** Retain a single transactional batch at this scale. The model remains a historical research reference. Database replay verifies data consistency and leaves predictive performance unchanged.
+
+**CI regression notes.** The first run encountered a transient HTTP 503 from the raw file host. The downloader now retries through the same pinned GitHub Contents resource and checks the original SHA-256 before caching. The invalid-partition fixture also confirmed that COPY raises psycopg's ForeignKeyViolation directly. The rollback test now asserts that specific driver error and verifies that no snapshot survived.

@@ -3,13 +3,25 @@ import os
 import unittest
 from collections import Counter
 from dataclasses import replace
+from io import BytesIO
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from psycopg.errors import ForeignKeyViolation
 
-from risk.data import TARGET
+from risk.data import TARGET, _download
 from risk.warehouse import EXPECTED, digest, engine, persist, prepare
+
+
+class DownloadTests(unittest.TestCase):
+    @patch("risk.data.sleep")
+    @patch("risk.data.urlopen")
+    def test_transient_failure_uses_pinned_alternate(self, fetch, sleep):
+        fetch.side_effect = [HTTPError("url", 503, "busy", {}, None), BytesIO(b"snapshot")]
+        self.assertEqual(_download(), b"snapshot")
+        self.assertIn("api.github.com", fetch.call_args.args[0].full_url)
+        sleep.assert_called_once_with(1)
 
 
 class BatchTests(unittest.TestCase):
@@ -56,7 +68,7 @@ class DatabaseTests(unittest.TestCase):
     def test_wrong_partition_rolls_back(self):
         batch = self.batch
         i = next(i for i, label, _ in batch.features if label == "train")
-        with self.assertRaises(IntegrityError), self.conn.begin_nested():
+        with self.assertRaises(ForeignKeyViolation), self.conn.begin_nested():
             persist(self.conn, replace(batch, predictions=[(i, .5, 600.)]))
         self.assertEqual(self.conn.scalar(text("SELECT count(*) FROM heloc.snapshot")), 0)
 

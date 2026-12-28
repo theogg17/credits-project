@@ -2,7 +2,9 @@
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-from urllib.request import urlopen
+from time import sleep
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -16,13 +18,29 @@ CODES = (-7, -8, -9)
 SEED = 1729
 
 
+def _download():
+    """Retry transient failures using the same pinned file via GitHub Contents."""
+    api = Request("https://api.github.com/repos/yaronshap/GloballyConsistentRules/"
+                  "contents/heloc_dataset_v1.csv?ref=d82041da60d2bf3db666100f3896ff8740eb43c1",
+                  headers={"Accept": "application/vnd.github.raw+json"})
+    for attempt, location in enumerate((URL, api, URL, api)):
+        try:
+            with urlopen(location, timeout=45) as response:
+                return response.read()
+        except (URLError, TimeoutError) as exc:
+            if isinstance(exc, HTTPError) and exc.code not in {408, 429, 500, 502, 503, 504}:
+                raise
+            if attempt == 3:
+                raise
+            sleep(2 ** attempt)
+
+
 def load(path=Path("data/heloc.csv")):
     path = Path(path)
     if path.exists():
         raw = path.read_bytes()
     else:
-        with urlopen(URL, timeout=45) as response:
-            raw = response.read()
+        raw = _download()
     if sha256(raw).hexdigest() != DIGEST:
         raise ValueError("HELOC snapshot mismatch. Verify source and line endings.")
     if not path.exists():
